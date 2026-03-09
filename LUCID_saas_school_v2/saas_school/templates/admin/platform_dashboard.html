@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Platform Dashboard{% endblock %}
+{% block page_title %}🌐 Platform Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat"><div class="bar"></div><div class="num">{{ stats.total_schools }}</div><div class="lbl">🏫 Total Schools</div></div>
+  <div class="stat"><div class="bar" style="background:#22C55E"></div><div class="num">{{ stats.active_schools }}</div><div class="lbl">✅ Active Schools</div></div>
+  <div class="stat"><div class="bar" style="background:var(--s)"></div><div class="num">{{ stats.total_students }}</div><div class="lbl">👨‍🎓 Total Students</div></div>
+  <div class="stat"><div class="bar" style="background:#1565C0"></div><div class="num">{{ stats.total_reports }}</div><div class="lbl">📧 Reports Sent</div></div>
+</div>
+
+<div class="sh">
+  <h2 style="font-size:14px;font-weight:600;color:var(--p)">🏫 Registered Schools</h2>
+  <a href="{{ url_for('add_school') }}" class="btn btn-p">➕ Add New School</a>
+</div>
+
+<div class="card">
+  <div class="tw">
+  <table>
+    <thead><tr><th>#</th><th>School Name</th><th>Short Name</th><th>Phone</th><th>Plan</th><th>Status</th><th>Students</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in schools %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>
+        <strong>{{ s.name }}</strong>
+        <div style="font-size:11px;color:var(--muted)">{{ s.email }}</div>
+      </td>
+      <td><span class="badge bk">{{ s.short_name }}</span></td>
+      <td>{{ s.phone }}</td>
+      <td><span class="badge bgold">{{ s.subscription_plan|title }}</span></td>
+      <td>
+        {% if s.subscription_status=='active' %}
+          <span class="badge bg">✅ Active</span>
+        {% elif s.subscription_status=='suspended' %}
+          <span class="badge br">🚫 Suspended</span>
+        {% else %}
+          <span class="badge bo">⏰ Expired</span>
+        {% endif %}
+      </td>
+      <td style="text-align:center">{{ s.max_students }}</td>
+      <td style="font-size:11px;color:var(--muted)">{{ s.created_at[:10] }}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <a href="{{ url_for('impersonate', sid=s.id) }}" class="btn btn-s btn-sm">👁️ View</a>
+          <form method="post" action="{{ url_for('toggle_school', sid=s.id) }}" style="display:inline">
+            <button class="btn btn-sm {{ 'btn-r' if s.subscription_status=='active' else 'btn-p' }}">
+              {{ '🚫 Suspend' if s.subscription_status=='active' else '✅ Activate' }}
+            </button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">No schools registered yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}
